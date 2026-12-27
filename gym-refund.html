@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>헬스장·PT 환불 계산기, 중도해지하면 얼마 돌려받을까? | 얼마남지</title>
+<meta name="description" content="헬스장, PT, 필라테스를 중도해지하면 돌려받을 돈을 계산하세요. 이용분과 위약금 최대 10%를 나눠 보여주고, 헬스장에 보낼 문구까지 무료로 만들어 드립니다.">
+<link rel="canonical" href="https://eolmanamji.github.io/gym-refund.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="얼마남지">
+<meta property="og:url" content="https://eolmanamji.github.io/gym-refund.html">
+<meta property="og:title" content="헬스장·PT 그만두면 얼마 돌려받을까?">
+<meta property="og:description" content="정상가가 아니라 내가 낸 돈을 기준으로 계산합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#35c48d;--ink:#0a2a20;--soft:#4a665c;--line:#c6d8d0;--pale:#e4f5ed;--red:#c5341c;--link:#0a5c42}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.white{background:#fff}
+.in{max-width:1000px;margin:auto}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.25;margin:0 0 14px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0}
+a{color:var(--link);text-underline-offset:3px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin-top:18px}
+.tabs button{min-height:46px;padding:8px 18px;border:0;border-radius:12px 12px 0 0;background:#a6e6cc;font-weight:500;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;font-weight:700}
+.panel{background:#fff;border-radius:0 14px 14px 14px;padding:clamp(16px,2.5vw,26px)}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.f label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+.f small,.note{display:block;color:var(--soft);font-size:13.5px;line-height:1.45;margin-top:5px}
+.box{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;min-height:50px;padding:0 12px}
+.box:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.box input{width:100%;border:0;outline:0;background:none;font-size:18px;font-weight:500;min-height:46px;padding:0}
+.box input[type=date]{font-size:16px}
+.box span{color:var(--soft);padding-left:6px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;cursor:pointer}
+.check input{width:20px;height:20px;flex:none;accent-color:var(--ink)}
+.pass{margin-top:20px;background:#fff;border-radius:16px;padding:clamp(16px,2.6vw,28px);box-shadow:0 5px 0 rgba(10,42,32,.2)}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 32px;align-items:center}
+.lab{font-weight:500;font-size:15px}
+.big{font-size:clamp(28px,6vw,56px);line-height:1.15;font-weight:700;letter-spacing:-.03em}
+.holes{display:flex;flex-wrap:wrap;gap:6px}
+.holes i{width:22px;height:22px;border-radius:50%;background:var(--pale);border:1.5px solid var(--line)}
+.holes i.u{background:var(--ink);border-color:var(--ink)}
+.bar{height:30px;border-radius:8px;background:var(--pale);border:1.5px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.rows{margin:18px 0 0;padding:0;list-style:none;border-top:1.5px solid var(--line)}
+.rows li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;padding:7px 0;border-bottom:1px solid var(--line)}
+.warn{margin-top:14px;background:#fff1c2;border-radius:10px;padding:10px 14px;font-size:15px}
+.diff{margin-top:14px;background:var(--red);color:#fff;border-radius:12px;padding:14px 18px}
+.diff.ok{background:var(--pale);color:var(--ink)}
+.diff b{display:block;font-size:clamp(20px,3.6vw,30px);line-height:1.3;letter-spacing:-.02em}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+fieldset{border:0;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:0 22px}
+fieldset .check{margin:0}
+textarea{display:block;width:100%;min-height:320px;border:1.5px solid var(--line);border-radius:12px;padding:14px;line-height:1.65;resize:vertical}
+.go{min-height:50px;padding:10px 24px;margin-top:12px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+.foot{font-size:14px}
+@media(max-width:760px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.three,.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.tabs button{flex:1;padding:8px 6px}.box{padding:0 9px}.box input{font-size:17px}.box input[type=date]{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <h1>헬스장·PT 그만두면 얼마 돌려받을까?</h1>
+  <p>정상가가 아니라 내가 낸 돈을 기준으로 계산합니다.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-pt" aria-controls="p-pt" aria-selected="true">PT·횟수권</button>
+    <button role="tab" id="t-term" aria-controls="p-term" aria-selected="false" tabindex="-1">기간 회원권</button>
+  </div>
+  <div class="panel">
+    <div id="p-pt" role="tabpanel" aria-labelledby="t-pt"><div class="fields">
+      <div class="f"><label for="paid1">결제한 돈</label><div class="box"><input id="paid1" class="won" inputmode="numeric" autocomplete="off" value="2,750,000"><span>원</span></div></div>
+      <div class="f"><label for="total">전체 횟수</label><div class="box"><input id="total" inputmode="numeric" autocomplete="off" value="50"><span>회</span></div></div>
+      <div class="f"><label for="used">받은 횟수</label><div class="box"><input id="used" inputmode="numeric" autocomplete="off" value="11"><span>회</span></div></div>
+      <div class="f"><label for="offer1">헬스장이 준다는 돈</label><div class="box"><input id="offer1" class="won" inputmode="numeric" autocomplete="off" placeholder="선택" value="1,375,000"><span>원</span></div><small>아직 못 들었으면 비워두기. 안 준다고 했으면 0</small></div>
+    </div></div>
+    <div id="p-term" role="tabpanel" aria-labelledby="t-term" hidden><div class="fields">
+      <div class="f"><label for="paid2">결제한 돈</label><div class="box"><input id="paid2" class="won" inputmode="numeric" autocomplete="off" value="900,000"><span>원</span></div></div>
+      <div class="f"><label for="start">시작한 날</label><div class="box"><input type="date" id="start"></div></div>
+      <div class="f"><label for="end">끝나는 날</label><div class="box"><input type="date" id="end"></div></div>
+      <div class="f"><label for="quit">해지를 알리는 날</label><div class="box"><input type="date" id="quit"></div></div>
+      <div class="f"><label for="offer2">헬스장이 준다는 돈</label><div class="box"><input id="offer2" class="won" inputmode="numeric" autocomplete="off" placeholder="선택" value="310,000"><span>원</span></div><small>아직 못 들었으면 비워두기. 안 준다고 했으면 0</small></div>
+    </div></div>
+    <label class="check"><input type="checkbox" id="fault"><span>폐업이나 이전처럼 헬스장 사정으로 그만둬요</span></label>
+    <p class="note" id="sample">지금 숫자는 설명용 예시입니다. 내 계약에 맞게 바꿔 주세요.</p>
+  </div>
+  <div class="pass" aria-live="polite">
+    <div class="top">
+      <div><p class="lab" id="backLab"></p><p class="big" id="back"></p></div>
+      <div><p class="lab" id="visLab"></p><div id="vis" aria-hidden="true" style="margin-top:8px"></div></div>
+    </div>
+    <ul class="rows" id="rows"></ul>
+    <p class="warn" id="warn" hidden></p>
+    <div class="diff" id="diff" hidden><b id="dt"></b><span id="dd"></span></div>
+  </div>
+</div></header>
+
+<main>
+<section class="band white"><div class="in">
+  <h2>이대로 보내세요</h2>
+  <fieldset><legend class="note" style="margin:0">어떤 문구가 필요하세요?</legend>
+    <label class="check"><input type="radio" name="kind" value="ask" checked><span>먼저 금액 물어보기</span></label>
+    <label class="check"><input type="radio" name="kind" value="quit"><span>해지한다고 알리기</span></label>
+  </fieldset>
+  <label for="msg" class="note" id="msgNote" style="margin:0 0 8px"></label>
+  <textarea id="msg"></textarea>
+  <button class="go" id="copy" type="button">문구 복사</button> <span id="copied" role="status"></span>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>이런 말을 들었다면</h2>
+  <div class="three">
+    <div><h3>"할인가라서 정상가로 빼요"</h3><p>고시는 결제한 돈에서 이용분과 위약금을 빼게 합니다. 한국소비자원도 실제 계약 금액을 기준으로 계산한 <a href="https://www.vegannews.co.kr/news/article.html?no=390860" target="_blank" rel="noopener">조정 사례</a>를 소개했습니다. 정상가가 계약서에 어떻게 적혔는지 확인하세요.</p></div>
+    <div><h3>"위약금은 30%예요"</h3><p>헬스·요가·필라테스의 위약금은 전체 계약 금액의 최대 10%입니다. 꼭 10%를 내야 한다는 뜻은 아닙니다.</p></div>
+    <div><h3>"안 나온 건 본인 사정이죠"</h3><p>기간 회원권은 맞는 말입니다. 안 나간 날도 이용한 날로 칩니다. 그래서 그만두기로 했다면 빨리 알리는 편이 유리합니다.</p></div>
+  </div>
+</div></section>
+
+<section class="band white"><div class="in">
+  <h2>더 빠질 수 있는 돈</h2>
+  <p>운동복이나 사은품처럼 값을 따로 정한 물건을 받았다면 그 금액이 빠질 수 있습니다. 돌려줄 수 있는 물건이면 반환하고 빼달라고 하세요. 보증금은 따로 정한 것이 없으면 전액 돌려받습니다.</p>
+  <p style="margin-top:14px">이야기가 안 되면 소비자상담센터(국번 없이 1372)에 상담할 수 있습니다. 계약서, 결제 내역, 주고받은 메시지를 모아 두세요.</p>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="in"><p>근거: <a href="https://www.law.go.kr/행정규칙/계속거래등의해지·해제에따른위약금및대금의환급에관한산정기준" target="_blank" rel="noopener">공정거래위원회고시 제2019-9호</a>. 한 달 이상 이어지는 헬스·요가·필라테스 계약을 기준으로 했습니다. 계약 내용과 받은 물건에 따라 실제 금액은 달라질 수 있습니다. 법률 상담이 아닌 일반 정보이며, 입력한 내용은 저장하거나 보내지 않습니다. 방문 수와 버튼 사용 횟수를 세기 위해 GoatCounter를 씁니다.</p><p style="margin-top:8px"><a href="/" style="color:inherit">얼마남지의 다른 계산기</a> · <a href="/flight-refund.html" style="color:inherit">항공권 환불 계산기</a></p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const num=s=>{const d=String(s).replace(/[^\d]/g,'');return d===''?null:Math.min(+d,1e10)};
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const gap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const kdate=s=>{const [y,m,d]=s.split('-');return `${y}년 ${+m}월 ${+d}일`};
+
+// 환불액 = 결제한 돈 - 이용분(결제한 돈 기준) - 위약금(최대 10%, 사업자 잘못이면 0)
+const refund=(paid,total,used,fault)=>{
+  const u=Math.min(Math.max(used,0),total),use=Math.round(paid*u/total),fee=fault?0:Math.floor(paid*.1),left=paid-use;
+  return{use,fee:Math.min(fee,left),back:Math.max(0,left-fee)};
+};
+// 시작일과 해지일을 모두 이용한 날로 센다
+const days=(start,end,quit)=>({total:gap(start,end)+1,used:Math.max(0,gap(start,quit)+1)});
+window.gymTool={refund,days};
+
+const sent=new Set();
+const track=p=>{if(sent.has(p)||!window.goatcounter?.count)return;sent.add(p);window.goatcounter.count({path:p,title:p,event:true})};
+let mode='pt',edited=false;
+const read=()=>{
+  const fault=$('fault').checked;
+  if(mode==='pt'){
+    const paid=num($('paid1').value),total=num($('total').value),used=num($('used').value);
+    let err='';if(!paid||!total||used===null)err='결제한 돈과 횟수를 넣어 주세요.';else if(used>total)err='받은 횟수가 전체 횟수보다 많습니다. 다시 확인해 주세요.';
+    return{paid,total,used,fault,err,unit:'회',offer:num($('offer1').value)};
+  }
+  const paid=num($('paid2').value),s=$('start').value,e=$('end').value,q=$('quit').value;
+  if(!paid||!s||!e||!q)return{err:'결제한 돈과 날짜를 넣어 주세요.'};
+  if(gap(s,e)<0)return{err:'끝나는 날이 시작한 날보다 빠릅니다.'};
+  const d=days(s,e,q);
+  return{paid,...d,used:Math.min(d.used,d.total),over:d.used>d.total,fault,err:'',unit:'일',offer:num($('offer2').value),s,e,q};
+};
+const drawMsg=(v,r)=>{
+  const quit=document.querySelector('[name=kind]:checked').value==='quit';
+  $('msgNote').textContent=quit?'보내면 그만두겠다는 뜻을 밝히는 문구입니다. 헬스장에 도착한 날이 계산 기준이 되니, 날짜가 남는 문자나 메일로 보내세요.':'금액만 묻는 문구이며, 해지를 신청하지 않습니다. 보내기 전에 고쳐 쓰셔도 됩니다.';
+  if(edited)return;
+  const t=quit?['안녕하세요. 회원 (이름)입니다.','아래 계약을 해지하겠습니다.']:['안녕하세요. 회원 (이름)입니다.','중도해지하면 돌려받는 금액을 확인하고 싶어 문의드립니다. 아직 해지를 신청하는 것은 아닙니다.'];
+  if(!v.err){
+    t.push('',`결제 금액: ${won(v.paid)}`);
+    if(mode==='pt')t.push(`계약 횟수: ${v.total}회`,`받은 횟수: ${v.used}회`);else t.push(`계약 기간: ${kdate(v.s)} ~ ${kdate(v.e)}`,`${quit?'해지일':'해지 예정일'}: ${kdate(v.q)}`);
+    t.push('','공정거래위원회고시 제2019-9호에 따라 계산한 금액입니다.',`이용분: ${won(r.use)}`,v.fault?'위약금: 헬스장 사정으로 인한 해지이므로 없음':`위약금(최대 10%): ${won(r.fee)}`,`환불 금액: ${won(r.back)}`);
+  }
+  t.push('',quit?'위 금액의 환불과 입금 예정일을 답변해 주세요.':'계산이 다르다면 빼는 금액을 항목별로, 근거와 함께 알려주세요.','답변은 문자로 부탁드립니다. 감사합니다.');
+  $('msg').value=t.join('\n');
+};
+const draw=()=>{
+  const v=read(),bad=!!v.err,r=bad?null:refund(v.paid,v.total,v.used,v.fault);
+  $('backLab').textContent=bad||v.fault?'돌려받는 돈':'위약금을 최대로 빼도 돌려받는 돈';
+  $('back').textContent=bad?'—':won(r.back);
+  $('vis').innerHTML='';$('visLab').textContent='';$('rows').innerHTML='';
+  const w=[];if(bad)w.push(v.err);
+  if(!bad){
+    $('visLab').textContent=`${v.total.toLocaleString('ko-KR')}${v.unit} 중 ${v.used.toLocaleString('ko-KR')}${v.unit} ${mode==='pt'?'받음':'지남'}`;
+    $('vis').innerHTML=mode==='pt'&&v.total<=100?`<div class="holes">${Array.from({length:v.total},(_,i)=>`<i${i<v.used?' class="u"':''}></i>`).join('')}</div>`:`<div class="bar"><i style="width:${v.used/v.total*100}%"></i></div>`;
+    const row=(a,b)=>`<li><span>${a}</span><b>${b}</b></li>`;
+    $('rows').innerHTML=row('결제한 돈',won(v.paid))+row(`이용분 (${v.used}${v.unit}, 1${v.unit} ${won(v.paid/v.total)})`,'− '+won(r.use))+row(v.fault?'위약금 (헬스장 사정이라 없음)':'위약금 (최대 10%)','− '+won(r.fee));
+    if(v.over)w.push('계약 기간이 이미 끝났습니다. 날짜를 확인해 주세요.');
+    else if(r.back===0)w.push('이용분과 위약금을 빼면 남는 돈이 없습니다. 위약금을 줄여줄 수 있는지 물어보세요.');
+    if(mode==='pt'&&v.total<=1)w.push('한 번짜리 이용권에는 이 기준이 맞지 않을 수 있습니다.');
+    if(mode==='term'&&v.total<28)w.push('한 달보다 짧은 계약에는 이 기준이 적용되지 않을 수 있습니다.');
+  }
+  $('warn').hidden=!w.length;$('warn').textContent=w.join(' ');
+  const show=!bad&&v.offer!==null&&v.offer!==undefined;$('diff').hidden=!show;
+  if(show){
+    const d=r.back-v.offer;$('diff').classList.toggle('ok',d<=0);
+    $('dt').textContent=d>0?`헬스장이 말한 돈보다 ${won(d)} 많습니다`:d===0?'헬스장이 말한 돈과 같습니다':`헬스장이 ${won(-d)} 더 준다고 했습니다`;
+    $('dd').textContent=d>0?'빼는 금액을 항목별로 물어보세요. 정상가로 계산했거나 위약금을 더 뺐을 수 있습니다.':'기준보다 적게 받는 제안은 아닙니다.';
+  }
+  drawMsg(v,r);
+};
+
+document.querySelectorAll('.won').forEach(e=>e.addEventListener('input',()=>{
+  const right=e.value.length-e.selectionStart,v=num(e.value);e.value=v===null?'':v.toLocaleString('ko-KR');
+  const p=Math.max(0,e.value.length-right);e.setSelectionRange(p,p);
+}));
+['total','used'].forEach(i=>$(i).addEventListener('input',()=>{const v=num($(i).value);$(i).value=v===null?'':Math.min(v,999)}));
+// 예시 숫자가 남아 있는 채로 비교하지 않도록, 내 숫자를 넣기 시작하면 헬스장 금액 예시는 비운다
+const touched={pt:false,term:false};
+document.querySelectorAll('.panel input').forEach(e=>e.addEventListener('input',ev=>{
+  if(ev.isTrusted)track(mode==='pt'?'gym-use-pt':'gym-use-term');
+  if(e.id!=='fault'){const o=mode==='pt'?'offer1':'offer2';if(!touched[mode]&&e.id!==o)$(o).value='';touched[mode]=true}
+  $('sample').hidden=touched[mode];draw();
+}));
+document.querySelectorAll('[name=kind]').forEach(e=>e.addEventListener('change',()=>{edited=false;draw()}));
+$('msg').addEventListener('input',()=>{edited=true});
+const tabs=[$('t-pt'),$('t-term')];
+const pick=t=>{tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on});mode=t.id==='t-pt'?'pt':'term';$('sample').hidden=touched[mode];edited=false;draw()};
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>pick(t));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){pick(tabs[1-i]);tabs[1-i].focus()}})});
+$('copy').addEventListener('click',async()=>{
+  let ok=false;try{await navigator.clipboard.writeText($('msg').value);ok=true}catch{$('msg').focus();$('msg').select();try{ok=document.execCommand('copy')}catch{}}
+  if(ok)track('gym-copy');
+  $('copied').textContent=ok?'복사했어요. (이름)을 바꾼 뒤 보내세요.':'글을 선택해 두었어요. 직접 복사해 주세요.';
+});
+const now=new Date();$('quit').value=iso(now);$('start').value=iso(add(now,-151));$('end').value=iso(add(now,213));
+draw();
+}
+</script>
+<script data-goatcounter="https://eolmanamji.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
