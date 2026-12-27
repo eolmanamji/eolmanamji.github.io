@@ -58,6 +58,7 @@ dd{margin:0;font-weight:600;white-space:nowrap}
 .tip{margin:14px 0 0;padding:14px;border-radius:12px;background:#f4f2eb}
 .tip button{display:block;width:100%;min-height:46px;margin-top:10px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700}
 .copy{width:100%;min-height:46px;margin-top:12px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:700}
+.manual{display:block;width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;resize:vertical}
 .below{padding-block:56px}
 h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.035em;line-height:1.25;margin:0 0 20px}
 .rows{margin-bottom:56px}
@@ -131,7 +132,7 @@ nav button{padding:0 12px;font-size:15px}
 <div class="field wide"><label for="vatMode">입력한 금액은</label><select id="vatMode"><option value="in">부가세 포함 금액</option><option value="ex">부가세 별도 금액</option></select></div>
 </div>
 </div>
-<div class="receipt" id="receipt"><div class="paper"><div id="out"></div><button class="copy" id="copy">결과 복사</button></div></div>
+<div class="receipt" id="receipt"><div class="paper"><div id="out"></div><button class="copy" id="copy">결과 복사</button><textarea class="manual" id="manual" rows="7" readonly hidden aria-label="복사할 결과"></textarea></div></div>
 </div>
 </main>
 </div>
@@ -239,6 +240,7 @@ const views = {
   }
 };
 function render() {
+  $('manual').hidden = true;
   $('copy').hidden = false;
   $('compare').hidden = tab !== 'margin';
   let bad = null;
@@ -266,10 +268,16 @@ document.querySelectorAll('.panel input,.panel select').forEach(el => el.addEven
 document.querySelectorAll('input[inputmode=numeric]').forEach(el => el.addEventListener('blur', () => { if (read(el.id) !== null) el.value = comma(num(el.id)); render(); }));
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => open(b.dataset.tab)));
 $('copy').addEventListener('click', async () => {
+  const box = $('manual');
   let ok = true;
-  try { await navigator.clipboard.writeText(copyText); } catch { ok = false; }
-  $('copy').textContent = ok ? '복사했어요' : '복사하지 못했어요';
-  setTimeout(() => $('copy').textContent = '결과 복사', 1800);
+  try { await navigator.clipboard.writeText(copyText); } catch {
+    // 앱 안의 브라우저는 새 복사 기능을 막기도 해서 예전 방식으로 한 번 더 시도한다.
+    box.value = copyText; box.hidden = false; box.focus(); box.select();
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    if (ok) { box.hidden = true; $('copy').focus(); }
+  }
+  $('copy').textContent = ok ? '복사했어요' : '아래 글을 직접 복사해 주세요';
+  setTimeout(() => $('copy').textContent = '결과 복사', ok ? 1800 : 5000);
 });
 $('go').addEventListener('click', () => $('receipt').scrollIntoView({block: 'start'}));
 new IntersectionObserver(e => $('dock').hidden = e[0].isIntersecting, {rootMargin: '0px 0px -160px'}).observe($('receipt'));
