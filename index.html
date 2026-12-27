@@ -160,7 +160,7 @@ nav button{padding:0 12px;font-size:15px}
 <p>2026년 12월 31일까지 받는 돈은 3.3%, 2027년 1월 1일부터 받는 돈은 2.2%입니다. 보험모집인, 방문판매원, 음료품 배달판매원, 의료·보건용역은 2027년에도 3.3%입니다.</p>
 </section>
 </div>
-<footer><div class="wrap">참고용 계산 결과입니다. 신고나 지급 전에는 공식 자료나 전문가에게 확인하세요.</div></footer>
+<footer><div class="wrap">참고용 계산 결과입니다. 신고나 지급 전에는 공식 자료나 전문가에게 확인하세요. 방문 수와 버튼 사용 횟수를 세기 위해 GoatCounter를 씁니다. 입력한 숫자는 보내지 않습니다.</div></footer>
 <div class="dock" id="dock"><b id="dockText" aria-live="polite"></b><button id="go">자세히 보기</button></div>
 <script>
 {
@@ -206,6 +206,13 @@ const num = id => read(id) ?? 0;
 const comma = n => (Math.round(n) || 0).toLocaleString('ko-KR');
 const won = n => comma(n) + '원';
 let tab = 'margin', copyText = '';
+// 어떤 계산기를 썼는지만 센다. 한 번 열었을 때 종류마다 한 번씩이며 입력값은 보내지 않는다.
+const sent = new Set();
+function track(path) {
+  if (sent.has(path) || !window.goatcounter?.count) return;
+  sent.add(path);
+  window.goatcounter.count({path, title: path, event: true});
+}
 
 // lines: [이름, 금액 문구, 색, 막대에 쓸 값]
 function receipt({cap, sum, sub, lines, last, tip = '', loss = false}) {
@@ -284,12 +291,14 @@ document.querySelectorAll('.panel input,.panel select').forEach(el => el.addEven
   if (el.id === 'slide') $('price').value = comma(+el.value);
   if (el.id === 'price') syncSlide();
   render();
+  track('use-' + tab);
 }));
 document.querySelectorAll('input[inputmode=numeric]').forEach(el => el.addEventListener('blur', () => { if (read(el.id) !== null) el.value = comma(num(el.id)); render(); }));
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => open(b.dataset.tab)));
 $('copy').addEventListener('click', async () => {
   const box = $('manual');
   let ok = true;
+  track('copy-' + tab);
   try { await navigator.clipboard.writeText(copyText); } catch {
     // 앱 안의 브라우저는 새 복사 기능을 막기도 해서 예전 방식으로 한 번 더 시도한다.
     box.value = copyText; box.hidden = false; box.focus(); box.select();
@@ -304,5 +313,6 @@ new IntersectionObserver(e => $('dock').hidden = e[0].isIntersecting, {rootMargi
 open('margin');
 }
 </script>
+<script data-goatcounter="https://eolmanamji.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
